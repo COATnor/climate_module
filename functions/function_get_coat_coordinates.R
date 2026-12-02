@@ -15,7 +15,7 @@
 
 get_coat_coordinates <- function() {
   
-
+  
   ## get all modules
   modules <- organization_list(as = "table")$name
   
@@ -28,7 +28,10 @@ get_coat_coordinates <- function() {
       select(name, version, type, status) %>% 
       arrange(name) %>% 
       mutate(module = modules[i]) %>% 
-      filter(type == "dataset")  
+      filter(type == "dataset")
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   all_pkg <- bind_rows(pkg_list)
@@ -41,6 +44,9 @@ get_coat_coordinates <- function() {
     
     if (length(res_list[[i]]) != 0) res_list[[i]] <- select(res_list[[i]], id, name, package_id, url)
     if (length(res_list[[i]]) != 0) res_list[[i]] <- mutate(res_list[[i]], module = all_pkg$module[i])
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   ## select only coordinate files
@@ -66,10 +72,15 @@ get_coat_coordinates <- function() {
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
     
     coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
-
-  #one dataframe with integer in sn_site need to changed to character before binding.
-  coord_list[[13]]$sn_site<-as.character(coord_list[[13]]$sn_site)
+  
+  # sn_site needs to be character before binding.
+  coord_list <- lapply(coord_list, function(x) {
+    if ("sn_site" %in% colnames(x)) {x$sn_site <- as.character(x$sn_site)}
+    x})
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
