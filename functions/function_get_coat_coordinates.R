@@ -57,7 +57,7 @@ get_coat_coordinates <- function() {
     filter(name != "S_grubbing_transects_coordinates.txt") %>%  # use coordinates from plant data
     filter(name != "V_snow_structure_intensive_coordinates.txt") %>%   # "wrong" coordinate for ko_ko_hn_a
     filter(name != "V_insect_commun_diptera_coordinates.txt") %>%  # wrong site ids
-    filter(name != "V_insect_commun_coleoptera_deadwood_coordinates.txt")  # wrong site ids -> coordinates from V_bird_commun_deadwood should be used -> this dataset is broken at the moment
+    filter(name != "V_insect_commun_coleoptera_deadwood_coordinates.txt") %>% # wrong site ids -> coordinates from V_bird_commun_deadwood should be used -> this dataset is broken at the moment
     filter(name != "X_rodents_cameratraps_image_classification_valdres_coordinates.txt") # do not need to include Valdres coordinates
   
   ## download all coordinate files
