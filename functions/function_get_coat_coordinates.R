@@ -31,7 +31,7 @@ get_coat_coordinates <- function() {
       filter(type == "dataset")
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-    Sys.sleep(runif(1, min = 1.1, max = 3))
+    #Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   all_pkg <- bind_rows(pkg_list)
@@ -46,7 +46,7 @@ get_coat_coordinates <- function() {
     if (length(res_list[[i]]) != 0) res_list[[i]] <- mutate(res_list[[i]], module = all_pkg$module[i])
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-    Sys.sleep(runif(1, min = 1.1, max = 3))
+    #Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   ## select only coordinate files
@@ -74,7 +74,7 @@ get_coat_coordinates <- function() {
     coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-    Sys.sleep(runif(1, min = 1.1, max = 3))
+    #Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   # sn_site needs to be character before binding.
