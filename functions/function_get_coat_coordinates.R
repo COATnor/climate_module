@@ -84,10 +84,10 @@ get_coat_coordinates <- function() {
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
-      mutate(sn_region = ifelse(substr(v_dataset_name, 1, 1) == "S", "svalbard",
-                              ifelse(substr(v_dataset_name, 1, 1) == "X", "valdres",
+      mutate(sn_region = ifelse(substr(tolower(v_dataset_name), 1, 1) == "s", "svalbard",
+                              ifelse(substr(tolower(v_dataset_name), 1, 1) == "x", "valdres",
                                      ifelse(substr(tolower(v_dataset_name), 1, 1) == "v", "varanger",
-                                            ifelse(substr(v_dataset_name, 1, 1) == "T", "troms", NA))))) %>% 
+                                            ifelse(substr(tolower(v_dataset_name), 1, 1) == "t", "troms", NA))))) %>% 
     filter(!is.na(sn_site)) %>% 
     select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
     arrange(sn_site) %>% 
