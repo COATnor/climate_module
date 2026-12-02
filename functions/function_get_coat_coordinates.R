@@ -15,7 +15,7 @@
 
 get_coat_coordinates <- function() {
   
-
+  
   ## get all modules
   modules <- organization_list(as = "table")$name
   
@@ -28,7 +28,10 @@ get_coat_coordinates <- function() {
       select(name, version, type, status) %>% 
       arrange(name) %>% 
       mutate(module = modules[i]) %>% 
-      filter(type == "dataset")  
+      filter(type == "dataset")
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   all_pkg <- bind_rows(pkg_list)
@@ -41,6 +44,9 @@ get_coat_coordinates <- function() {
     
     if (length(res_list[[i]]) != 0) res_list[[i]] <- select(res_list[[i]], id, name, package_id, url)
     if (length(res_list[[i]]) != 0) res_list[[i]] <- mutate(res_list[[i]], module = all_pkg$module[i])
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
   
   ## select only coordinate files
@@ -65,19 +71,24 @@ get_coat_coordinates <- function() {
     
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
     
-    coord_list[[i]]$dataset_name <- coord_overview$name[i]
+    coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
+    
+    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
+    Sys.sleep(runif(1, min = 1.1, max = 3))
   }
-
-  #one dataframe with integer in sn_site need to changed to character before binding.
-  coord_list[[13]]$sn_site<-as.character(coord_list[[13]]$sn_site)
+  
+  # sn_site needs to be character before binding.
+  coord_list <- lapply(coord_list, function(x) {
+    if ("sn_site" %in% colnames(x)) {x$sn_site <- as.character(x$sn_site)}
+    x})
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
-    mutate(sn_region = ifelse(substr(dataset_name, 1, 1) == "S", "svalbard",
-                              ifelse(substr(dataset_name, 1, 1) == "V", "varanger",
-                                     ifelse(substr(dataset_name, 1, 1) == "T", "troms", NA)))) %>% 
+    mutate(sn_region = ifelse(substr(v_dataset_name, 1, 1) == "S", "svalbard",
+                              ifelse(substr(v_dataset_name, 1, 1) == "V", "varanger",
+                                     ifelse(substr(v_dataset_name, 1, 1) == "T", "troms", NA)))) %>% 
     filter(!is.na(sn_site)) %>% 
-    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, dataset_name) %>% 
+    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
     arrange(sn_site) %>% 
     mutate(e_dd = round(e_dd, digits = 5),
            n_dd = round(n_dd, digits = 5),
@@ -150,4 +161,3 @@ get_coat_coordinates <- function() {
   # coord <- st_transform(coord, "+proj=lcc +lat_1=80 +lat_0=80 +lon_0=326 +x_0=-551891.1979581077 +y_0=1031350.2258432541 +R=6367470 +datum=WGS84 +units=m +no_defs")  
   # coord <- st_coordinates(coord)  
 }
-
