@@ -8,7 +8,7 @@
 ## the function downloads all coordinate files from the coat dataportal (files that end with _coordinates.txt)
 ## combines all coordinates, removes duplicated sites and reformats the files
 
-## IMPORTANT:the coordinate file should be chekced carefully before the function is used to update climate state variables
+## IMPORTANT:the coordinate file should be checked carefully before the function is used to update climate state variables
 
 
 ## ----------------------------------------------------------------------------------------------------------------------------------------
@@ -65,7 +65,7 @@ get_coat_coordinates <- function() {
     
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
     
-    coord_list[[i]]$dataset_name <- coord_overview$name[i]
+    coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
   }
 
   #one dataframe with integer in sn_site need to changed to character before binding.
@@ -73,11 +73,11 @@ get_coat_coordinates <- function() {
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
-    mutate(sn_region = ifelse(substr(dataset_name, 1, 1) == "S", "svalbard",
-                              ifelse(substr(dataset_name, 1, 1) == "V", "varanger",
-                                     ifelse(substr(dataset_name, 1, 1) == "T", "troms", NA)))) %>% 
+    mutate(sn_region = ifelse(substr(v_dataset_name, 1, 1) == "S", "svalbard",
+                              ifelse(substr(v_dataset_name, 1, 1) == "V", "varanger",
+                                     ifelse(substr(v_dataset_name, 1, 1) == "T", "troms", NA)))) %>% 
     filter(!is.na(sn_site)) %>% 
-    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, dataset_name) %>% 
+    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
     arrange(sn_site) %>% 
     mutate(e_dd = round(e_dd, digits = 5),
            n_dd = round(n_dd, digits = 5),
