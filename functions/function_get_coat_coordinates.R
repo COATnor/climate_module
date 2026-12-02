@@ -58,6 +58,7 @@ get_coat_coordinates <- function() {
     filter(name != "V_snow_structure_intensive_coordinates.txt") %>%   # "wrong" coordinate for ko_ko_hn_a
     filter(name != "V_insect_commun_diptera_coordinates.txt") %>%  # wrong site ids
     filter(name != "V_insect_commun_coleoptera_deadwood_coordinates.txt")  # wrong site ids -> coordinates from V_bird_commun_deadwood should be used -> this dataset is broken at the moment
+    filter(name != "X_rodents_cameratraps_image_classification_valdres_coordinates.txt") # do not need to include Valdres coordinates
   
   ## download all coordinate files
   coord_list <- c()
@@ -85,9 +86,8 @@ get_coat_coordinates <- function() {
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
       mutate(sn_region = ifelse(substr(tolower(v_dataset_name), 1, 1) == "s", "svalbard",
-                              ifelse(substr(tolower(v_dataset_name), 1, 1) == "x", "valdres",
                                      ifelse(substr(tolower(v_dataset_name), 1, 1) == "v", "varanger",
-                                            ifelse(substr(tolower(v_dataset_name), 1, 1) == "t", "troms", NA))))) %>% 
+                                            ifelse(substr(tolower(v_dataset_name), 1, 1) == "t", "troms", NA)))) %>% 
     filter(!is.na(sn_site)) %>% 
     select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
     arrange(sn_site) %>% 
