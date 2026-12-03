@@ -1,6 +1,6 @@
 #### --------------------------------------------------------------------------------------------------------- ####
 ### CLIMATE STATE VARIABLES FOR COAT SITES BASED ON CARRA
-### FORMAT AND BULK UPLOAD DATA FILES TO COAT DATA PORTAL
+### FORMAT AND BULK UPLOAD DATA FILES TO EXISTING STATE VARIABLE VERSION ON COAT DATA PORTAL
 ### Date: November 2026
 ### Author: Guro Bang Synnes Aase
 #### --------------------------------------------------------------------------------------------------------- ####
@@ -13,8 +13,8 @@
 # and uploads the files to the selected state variables on the data portal
 
 # STEPS
-# 1.  import libraries, set up connection to COAT data portal and Thredds, import function to get COAT coordinates from GitHub, set directories
-# 2.  select state variable names and years for Thredds data to upload to new versions on the data portal, set month names and numbers,
+# 1.  import libraries, set up connection to COAT data portal and Thredds, import function to get COAT coordinates from GitHub, set directories and user name
+# 2.  select state variable names (and versions) and Thredds data years to upload to new versions on the data portal, set month names and numbers,
 #     import a configuration table with information about Thredds folder_name_thredds structures and COAT format settings for all state variables
 # 3.  get coordinates for all COAT sites from the data portal, format these coordinates to suit raster layers from Thredds,
 #     formats a coordinate file for each selected state variable on COAT format
@@ -79,22 +79,28 @@ thredds_path <- "https://thredds.met.no/thredds/fileServer/coat/gridded_indicato
 source("https://github.com/COATnor/climate_module/blob/main/functions/function_get_coat_coordinates.R?raw=TRUE")
 
 ## set directories
-temp_dir <- file.path(tempdir(), "COAT_met_downloads")
+temp_dir <- file.path(tempdir(), "COAT_Thredds_downloads")
 dir.create(temp_dir, recursive = TRUE, showWarnings = FALSE)
+
+## set your computer user name to access files locally from BOX Drive
+user_name <- ""
 
 
 ## ---------------------------------------------------------------------------- ##
 ## 2. SELECT STATE VARIABLES, SET YEARS AND MONTHS, IMPORT CONFIGURATION TABLE
 ## ---------------------------------------------------------------------------- ##
 
-state_variables_upload <- c(#"c101_annual_mean_air_temperature_sites_carra",
-  "c102_monthly_mean_air_temperature_sites_carra",
+## a description of each COAT climate state variable can be found on BOX using the link below:
+# https://uitno.box.com/s/gjwhdkoft8pre5bwadsoj9mm5zf6p93a
+
+state_variables_upload <- c("c101_annual_mean_air_temperature_sites_carra"#,
+  #c102_monthly_mean_air_temperature_sites_carra",
   #"c103_winter_melt_days_sites_carra",
-  #"c104_cold_days_sites_carra",
+  #"c104_cold_days_sites_carra"#,
   #"c105_annual_degree_day_sum_sites_carra",
   #"c106_growing_season_length_sites_carra",
   #"c107_freeze_melt_days_sites_carra",
-  "c108_tree_growing_season_sites_carra"
+  #"c108_tree_growing_season_sites_carra"
   #"c301_annual_sum_precipitation_sites_carra",
   #"c302_annual_sum_rain_snow_sites_carra",
   #"c303_monthly_sum_precipitation_sites_carra",
@@ -103,16 +109,66 @@ state_variables_upload <- c(#"c101_annual_mean_air_temperature_sites_carra",
 )
 
 ## select desired upload years
-years <- 1991:2025
+years <- 2024:2025
 
 ## set months and import configuration table
 months <- c("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 month_numbers <- setNames(1:12, months)
 
-configuration_file <- paste0("C:/Users/ADD_USER_HERE/Box/COAT/Data Management/material_COAT_state_variables/climate_state_variable_names_thredds.xlsx")
+configuration_file <- paste("C:/Users/", user_name, "/Box/COAT/Data Management/material_COAT_state_variables/climate_state_variable_names_thredds.xlsx", sep = "")
 configuration_table <- read_excel(path = configuration_file) %>%
+  mutate(state_variable_data_portal_version = NA) %>%
   select(folder_name_thredds, base_name_thredds, base_name_coat, state_variable_data_portal_version, frequency, year_type, value_name, decimals_number) %>%
   filter(base_name_coat %in% state_variables_upload)
+
+
+## Select method for setting state variable versions to upload data to
+
+# ------------------------------------------------------------------------------ #
+
+# ALTERNATIVE 1: find newest state variable versions by checking the data portal (default) --> nothing needs to be changed
+
+for (coat_name in unique(configuration_table$base_name_coat)) {
+  state_name <- configuration_table$base_name_coat[coat_name]
+  search_result <- package_search(
+    q = state_name,
+    fq = "{!collapse field=base_name max=version_i}",
+    include_private = TRUE,
+    include_drafts = TRUE)
+  
+  if (length(search_result$results) == 0) {stop("COAT state variable not found: ", state_name)}
+  pkg_state <- search_result$results[[1]]
+  state_version <- as.integer(pkg_state$version)
+  
+  configuration_table$state_variable_data_portal_version[
+    configuration_table$base_name_coat == coat_name] <- state_version
+}
+
+  
+# ------------------------------------------------------------------------------ #
+
+# ALTERNATIVE 2: set state variable versions manually --> use the code lines below and choose ALTERNATIVE 2 in workflow steps 8 and 9
+
+#configuration_table <- read_excel(path = configuration_file) %>%
+  #mutate(state_variable_data_portal_version = case_when(
+    #base_name_coat == "c101_annual_mean_air_temperature_sites_carra" ~ 1,
+    #base_name_coat == "c102_monthly_mean_air_temperature_sites_carra" ~ 1,
+    #base_name_coat == "c103_winter_melt_days_sites_carra" ~ 1,
+    #base_name_coat == "c104_cold_days_sites_carra" ~ 1,
+    #base_name_coat == "c105_annual_degree_day_sum_sites_carra" ~ 1,
+    #base_name_coat == "c106_growing_season_length_sites_carra" ~ 1,
+    #base_name_coat == "c107_freeze_melt_days_sites_carra" ~ 1,
+    #base_name_coat == "c108_tree_growing_season_sites_carra" ~ 1,
+    #base_name_coat == "c301_annual_sum_precipitation_sites_carra" ~ 1,
+    #base_name_coat == "c302_annual_sum_rain_snow_sites_carra" ~ 1,
+    #base_name_coat == "c303_monthly_sum_precipitation_sites_carra" ~ 1,
+    #base_name_coat == "c501_snow_cover_duration_sites_carra" ~ 1,
+    #base_name_coat == "c701_rain_on_snow_days_sites_carra"  ~ 1,
+    #TRUE ~ state_variable_data_portal_version)) %>%
+  #select(folder_name_thredds, base_name_thredds, base_name_coat, state_variable_data_portal_version, frequency, year_type, value_name, decimals_number) %>%
+  #filter(base_name_coat %in% state_variables_upload)
+
+# ------------------------------------------------------------------------------ #
 
 
 ## ------------------------------------------------------------------ ##
@@ -120,22 +176,10 @@ configuration_table <- read_excel(path = configuration_file) %>%
 ## ------------------------------------------------------------------ ##
 
 ## download all coordinates from the COAT dataportal (IMPORTANT: the coordinates and the functions have to be checked carefully once before the state variables are updated)
-#coords <- get_coat_coordinates()
+coords <- get_coat_coordinates()
 
-## this is just a temporary example file as the get_coat_coordinates() function doesn't work at the moment
-coordinates_file <- paste0("C:/Users/ADD_USER_HERE/Downloads/S_ptarmigan_counts_coordinates.txt")
-coords_test <- read.csv(file = coordinates_file, sep = ";", stringsAsFactors = FALSE)
-
-## generate test columns to make df similar to output from get_coat_coordinates()
-coords_test <- coords_test %>%
-  mutate(
-    sn_region = "region",
-    sn_locality = "locality",
-    v_dataset_name = "ptarmigan counts") %>%
-  select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm_33, n_utm33, v_dataset_name) %>%
-  arrange(sn_region, sn_locality, sn_site, v_dataset_name)
-
-coord <- cbind.data.frame(lon=coords_test$e_dd, lat=coords_test$n_dd) # only columns with coordinates
+## format COAT coordinates to suit NetCDF files from Thredds
+coord <- cbind.data.frame(lon=coords$e_dd, lat=coords$n_dd) # only columns with coordinates
 coord <- st_as_sf(coord, coords = c("lon", "lat"), crs = "+proj=longlat +ellps=WGS84") # convert to spatial object
 coord <- st_transform(coord, "+proj=lcc +lat_1=80 +lat_0=80 +lon_0=326 +x_0=-551891.1979581077 +y_0=1031350.2258432541 +R=6367470 +datum=WGS84 +units=m +no_defs")  
 coord <- st_coordinates(coord)
@@ -147,7 +191,7 @@ for (coat_name in unique(configuration_table$base_name_coat)) {
   coordinate_file_name <- paste0(capitalized_name, "_coordinates.txt")
   coordinate_file <- file.path(temp_dir, coordinate_file_name)
   
-  write.table(coords_test, file = coordinate_file, row.names = FALSE, sep = ";", quote = FALSE)
+  write.table(coords, file = coordinate_file, row.names = FALSE, sep = ";", quote = FALSE)
   message("Coordinate file written: ", coordinate_file)
 }
 
@@ -184,9 +228,9 @@ make_download_url <- function(thredds_path, folder_name_thredds, filename) {
   paste0(thredds_path, "/", folder_name_thredds, "/", filename)}
 
 
-## ------------------------------------------------------------------ ##
+## --------------------------------------------------------------------- ##
 ## 5. DEFINE FUNCTION TO EXTRACT THREDDS DATA FOR ONE CONFIGURATION ROW
-## ------------------------------------------------------------------ ##
+## --------------------------------------------------------------------- ##
 
 ## the function generates all Thredds filenames belonging to a specific configuration row
 extract_dataset <- function(config_row, years, months, coord, coords_metadata, temp_dir) {
@@ -325,8 +369,8 @@ for (config_i in seq_len(nrow(configuration_table))) {
     years = years,
     months = months,
     coord = coord,
-    coords_metadata = coords_test %>%
-      dplyr::select(sn_region, sn_locality, sn_site),
+    coords_metadata = coords %>%
+      dplyr::select(sn_region, sn_locality, sn_site, v_coordinate_file_name),
     temp_dir = temp_dir)
 }
 
@@ -408,7 +452,7 @@ for (coat_name in names(configuration_groups)) {
   year_type <- year_types[1]
   
   ## define identifying columns
-  id_columns <- c("sn_region", "sn_locality", "sn_site", "t_year")
+  id_columns <- c("sn_region", "sn_locality", "sn_site", "v_coordinate_file_name", "t_year")
   
   ## month is only an identifying column for monthly data
   if (frequency == "monthly") {id_columns <- c(id_columns, "t_month")}
@@ -453,7 +497,7 @@ for (coat_name in names(configuration_groups)) {
       .groups = "drop")
   
   ## sort data
-  sort_columns <- c("sn_region", "sn_locality", "sn_site", "t_year")
+  sort_columns <- c("sn_region", "sn_locality", "v_coordinate_file_name")
   if (frequency == "monthly") {sort_columns <- c(sort_columns, "t_month")}
   
   coat_data <- coat_data %>%
@@ -509,7 +553,7 @@ message(
 ## 8. DEFINE FUNCTION FOR UPLOADING DATA TO ONE STATE VARIABLE ON DATA PORTAL
 ## ------------------------------------------------------------------------------ ##
 
-## choose which method that should be used to select which state variable version that files will be uploaded to
+## choose which method that should be used to select which COAT data portal state variable version that files will be uploaded to
 ## 1) find newest version of each state variable on the data portal
 ## 2) use version that is set in the configuration table (this method could be useful if you need to upload files to older versions)
 
@@ -539,7 +583,7 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
   
   # ------------------------------------------------------------------------------ #
   
-  ## ALTERNATIVE 2: set state variable version by using the configuration table
+  ## ALTERNATIVE 2: set state variable version by using the manually selected version
   
   #state_version <- unique(coat_files$state_variable_version)
   #state_name <- paste0(coat_name, "_v", state_version, sep = "")
@@ -572,7 +616,7 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
     filenames_state <- filenames_state[!is.na(filenames_state)]
   }
   message("COAT state variable dataset: ", state_name)
-  message("Existing resources: ", paste(filenames_state, collapse = ", "))
+  message("Existing resources:\n", paste(filenames_state, collapse = "\n"))
   
   ## upload coordinate file, if it does not already exist
   coordinate_row <- coat_files %>%
@@ -612,6 +656,7 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
     
     data_name <- data_files$file_name[i]
     data_path <- data_files$file_path[i]
+    state_version <- data_files$state_variable_version[i]
     
     if (!file.exists(data_path)) {
       stop("Data file does not exist locally: ", data_path)
@@ -631,7 +676,7 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
       filenames_state <- c(filenames_state, data_name)
     }
   }
-  message("Finished uploading dataset: ", coat_name)
+  message("Finished uploading dataset: ", paste(coat_name, "_v", state_version, sep = ""))
 }
 
 
@@ -646,45 +691,29 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
 ## ALTERNATIVE 1: when state variable version is set by finding the newest version on the data portal
 
 upload_check <- upload_overview %>%
-  group_by(base_name_coat) %>%
+  group_by(base_name_coat, state_variable_version) %>%
   summarise(
     coordinate_file = paste(file_name[file_type == "coordinates"], collapse = ", "),
     start_year = min(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
     end_year = max(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
-    n_data_files = sum(file_type == "data"), .groups = "drop") %>%
+    n_annual_data_files = sum(file_type == "data"), .groups = "drop") %>%
+  mutate(state_variable_name = paste(base_name_coat, "_v", state_variable_version, sep = "")) %>%
   arrange(base_name_coat)
 
-## retrieve current versions from the data portal
-upload_check$state_version <- NA_integer_
-upload_check$state_name <- NA_character_
-
-for (i in seq_len(nrow(upload_check))) {
-  state_name <- upload_check$base_name_coat[i]
-  search_result <- package_search(
-    q = state_name,
-    fq = "{!collapse field=base_name max=version_i}",
-    include_private = TRUE,
-    include_drafts = TRUE)
-  
-  if (length(search_result$results) == 0) {stop("COAT state variable not found: ", state_name)}
-  pkg_state <- search_result$results[[1]]
-  state_version <- as.integer(pkg_state$version)
-  upload_check$state_version[i] <- state_version
-  upload_check$state_name[i] <- paste0(state_name, "_v", state_version)
-}
 
 # ------------------------------------------------------------------------------ #
 
-## ALTERNATIVE 2: when state variable version is set by using the configuration table
+## ALTERNATIVE 2: when state variable version is set manually
 
 #upload_check <- upload_overview %>%
-#group_by(base_name_coat, state_variable_version) %>%
-#summarise(
-#coordinate_file = paste(file_name[file_type == "coordinates"], collapse = ", "),
-#start_year = min(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
-#end_year = max(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
-#n_data_files = sum(file_type == "data"), .groups = "drop") %>%
-#arrange(base_name_coat)
+  #group_by(base_name_coat, state_variable_version) %>%
+  #summarise(
+    #coordinate_file = paste(file_name[file_type == "coordinates"], collapse = ", "),
+    #start_year = min(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
+    #end_year = max(as.integer(sub(".*_([0-9]{4})\\.txt$", "\\1", file_name[file_type == "data"])), na.rm = TRUE),
+    #n_annual_data_files = sum(file_type == "data"), .groups = "drop") %>%
+  #mutate(state_variable_name = paste(base_name_coat, "_v", state_variable_version, sep = "")) %>%
+  #arrange(base_name_coat)
 
 # ------------------------------------------------------------------------------ #
 
