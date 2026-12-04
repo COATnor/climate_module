@@ -109,7 +109,7 @@ state_variables_upload <- c("c101_annual_mean_air_temperature_sites_carra"#,
 )
 
 ## select desired upload years
-years <- 2024:2025
+years <- 1991:2025
 
 ## set months and import configuration table
 months <- c("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
@@ -120,6 +120,7 @@ configuration_table <- read_excel(path = configuration_file) %>%
   mutate(state_variable_data_portal_version = NA) %>%
   select(folder_name_thredds, base_name_thredds, base_name_coat, state_variable_data_portal_version, frequency, year_type, value_name, decimals_number) %>%
   filter(base_name_coat %in% state_variables_upload)
+View(configuration_table)
 
 
 ## Select method for setting state variable versions to upload data to
@@ -497,7 +498,7 @@ for (coat_name in names(configuration_groups)) {
       .groups = "drop")
   
   ## sort data
-  sort_columns <- c("sn_region", "sn_locality", "v_coordinate_file_name")
+  sort_columns <- c("sn_region", "sn_locality", "sn_site", "t_year")
   if (frequency == "monthly") {sort_columns <- c(sort_columns, "t_month")}
   
   coat_data <- coat_data %>%
