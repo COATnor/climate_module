@@ -31,11 +31,7 @@ get_coat_coordinates <- function() {
       filter(type == "dataset")
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-<<<<<<< HEAD
-    Sys.sleep(runif(1, min = 1.1, max = 3))
-=======
     #Sys.sleep(runif(1, min = 1.1, max = 3))
->>>>>>> 25b84aece75c815324c83cc292cb0fbfd253238b
   }
   
   all_pkg <- bind_rows(pkg_list)
@@ -50,11 +46,7 @@ get_coat_coordinates <- function() {
     if (length(res_list[[i]]) != 0) res_list[[i]] <- mutate(res_list[[i]], module = all_pkg$module[i])
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-<<<<<<< HEAD
-    Sys.sleep(runif(1, min = 1.1, max = 3))
-=======
     #Sys.sleep(runif(1, min = 1.1, max = 3))
->>>>>>> 25b84aece75c815324c83cc292cb0fbfd253238b
   }
   
   ## select only coordinate files
@@ -68,7 +60,7 @@ get_coat_coordinates <- function() {
     filter(name != "V_insect_commun_coleoptera_deadwood_coordinates.txt") %>% # wrong site ids -> coordinates from V_bird_commun_deadwood should be used -> this dataset is broken at the moment
     filter(name != "X_rodents_cameratraps_image_classification_valdres_coordinates.txt") %>% # do not need to include Valdres coordinates
     filter(name != "X_rodents_cameratraps_image_metadata_valdres_coordinates.txt") # do not need to include Valdres coordinates
-  
+    
   ## download all coordinate files
   coord_list <- c()
   
@@ -80,18 +72,11 @@ get_coat_coordinates <- function() {
     )
     
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
-    
-<<<<<<< HEAD
+
     coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
-    Sys.sleep(runif(1, min = 1.1, max = 3))
-=======
-    coord_list[[i]]$v_coordinate_file_name <- coord_overview$name[i]
-    
-    ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
     #Sys.sleep(runif(1, min = 1.1, max = 3))
->>>>>>> 25b84aece75c815324c83cc292cb0fbfd253238b
   }
   
   # sn_site needs to be character before binding.
@@ -101,19 +86,11 @@ get_coat_coordinates <- function() {
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
-<<<<<<< HEAD
-    mutate(sn_region = ifelse(substr(v_dataset_name, 1, 1) == "S", "svalbard",
-                              ifelse(substr(v_dataset_name, 1, 1) == "V", "varanger",
-                                     ifelse(substr(v_dataset_name, 1, 1) == "T", "troms", NA)))) %>% 
-    filter(!is.na(sn_site)) %>% 
-    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
-=======
-      mutate(sn_region = ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "s", "svalbard",
-                                     ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "v", "varanger",
-                                            ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "t", "troms", NA)))) %>% 
+    mutate(sn_region = ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "s", "svalbard",
+                              ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "v", "varanger",
+                                     ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "t", "troms", NA)))) %>% 
     filter(!is.na(sn_site)) %>% 
     select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_coordinate_file_name) %>% 
->>>>>>> 25b84aece75c815324c83cc292cb0fbfd253238b
     arrange(sn_site) %>% 
     mutate(e_dd = round(e_dd, digits = 5),
            n_dd = round(n_dd, digits = 5),
