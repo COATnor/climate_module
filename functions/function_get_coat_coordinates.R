@@ -73,7 +73,7 @@ get_coat_coordinates <- function() {
     
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
 
-    coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
+    coord_list[[i]]$v_coordinate_file_name <- coord_overview$name[i]
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
     #Sys.sleep(runif(1, min = 1.1, max = 3))
