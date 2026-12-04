@@ -73,7 +73,7 @@ get_coat_coordinates <- function() {
     
     if ("sn_group_of_sites_spatial" %in% colnames(coord_list[[i]])) coord_list[[i]]$sn_group_of_sites_spatial <- as.character(coord_list[[i]]$sn_group_of_sites_spatial)
     
-    coord_list[[i]]$v_dataset_name <- coord_overview$name[i]
+    coord_list[[i]]$v_coordinate_file_name <- coord_overview$name[i]
     
     ## wait some seconds before the next request to prevent "Error: 429 - Too Many Requests"
     #Sys.sleep(runif(1, min = 1.1, max = 3))
@@ -86,11 +86,11 @@ get_coat_coordinates <- function() {
   
   ## keep only unique rows
   coords <- bind_rows(coord_list) %>% 
-    mutate(sn_region = ifelse(substr(tolower(v_dataset_name), 1, 1) == "s", "svalbard",
-                              ifelse(substr(tolower(v_dataset_name), 1, 1) == "v", "varanger",
-                                     ifelse(substr(tolower(v_dataset_name), 1, 1) == "t", "troms", NA)))) %>% 
+    mutate(sn_region = ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "s", "svalbard",
+                              ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "v", "varanger",
+                                     ifelse(substr(tolower(v_coordinate_file_name), 1, 1) == "t", "troms", NA)))) %>% 
     filter(!is.na(sn_site)) %>% 
-    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_dataset_name) %>% 
+    select(sn_region, sn_locality, sn_site, e_dd, n_dd, e_utm33, n_utm33, v_coordinate_file_name) %>% 
     arrange(sn_site) %>% 
     mutate(e_dd = round(e_dd, digits = 5),
            n_dd = round(n_dd, digits = 5),
