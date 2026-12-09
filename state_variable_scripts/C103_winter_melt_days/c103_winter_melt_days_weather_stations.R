@@ -8,6 +8,9 @@
 ## SETUP
 ## ------------------------------------------------------------------ ##
 
+## clear workspace
+rm(list = ls())
+
 ## load libraries
 library(tidyverse)
 library(lubridate)
@@ -64,7 +67,7 @@ sources <- c("SN98974",  # Bergebydalen
 )
 
 ## define other parameters to download weather station data from frost.met.no
-client_id <- Sys.getenv("frost_client_id")   # create a user account here: https://frost.met.no/auth/requestCredentials.html; then write here your client id
+client_id <- Sys.getenv("frost_client_id")  # create a user account here: https://frost.met.no/auth/requestCredentials.html; then write here your client id
 endpoint <- paste0("https://", client_id, "@frost.met.no/observations/v0.jsonld")  # move to downloading
 
 elements <- "mean(air_temperature P1D)" # daily mean temperature
@@ -76,11 +79,12 @@ end_date <- "2026-04-30"
 ## make a temporary directory (the files will be stored there temporary before they are uploaded to the COAT dataportal)
 temp_dir <- tempdir()
 
-## set up the connection to the COAT dataportal 
-ckanr_setup(url =  "https://data.coat.no", 
-            key = ("COAT_IP_KEY"))   # write here your API key (e.g. "asdf123af123")
+## setup the connection to the COAT data portal
+COAT_url <- "https://data.coat.no/"  # write here the url to the COAT data portal
+COAT_key <- Sys.getenv("COAT_key")  # paste your API token here (Manage -> API tokens on data.coat.no) or save it as an Environment variable
+ckanr_setup(url = COAT_url, key = if (COAT_key == "") NULL else COAT_key)
 
-## load md (melt days) function from GitHub
+## load md.winter (winter melt days) function from GitHub
 source("https://github.com/COATnor/climate_module/blob/main/functions/functions_climate_state_variables.R?raw=TRUE")
 
 
@@ -110,12 +114,14 @@ station_info <- station_info_raw %>%
   mutate(e_dd = map_dbl(geometry.coordinates, ~ .x[1]),
          n_dd = map_dbl(geometry.coordinates, ~ .x[2])) %>% 
   mutate(v_owner = tolower(sapply(stationHolders, paste, collapse = ", "))) %>% 
-  mutate(v_owner = recode(v_owner,
-                          "statens vegvesen" = "statens_vegvesen",
-                          "norsk polarinstitutt" = "norsk_polarinstitutt",
-                          "met.no, avinor" = "met.no_avinor",
-                          "nilu ??? norsk institutt for luftforskning, met.no, nibio" = "nibio_nilu_met.no",
-                          "alfred-wegener-institut fur polar- und meeresforschung, met.no" = "alfred_wegener_institut_met.no")) %>% 
+  mutate(v_owner = case_when(
+    grepl("nibio", v_owner) & grepl("nilu", v_owner) & grepl("met.no", v_owner)  ~ "nibio_nilu_met.no",
+    grepl("alfred-wegener", v_owner) & grepl("met.no", v_owner)                  ~ "alfred_wegener_institut_met.no",
+    grepl("met.no", v_owner) & grepl("avinor", v_owner)                          ~ "met.no_avinor",
+    grepl("statens vegvesen", v_owner)                                           ~ "statens_vegvesen",
+    grepl("norsk polarinstitutt", v_owner)                                       ~ "norsk_polarinstitutt",
+    TRUE ~ v_owner # Keeps the original value if none of the above match
+  )) %>%
   arrange(sn_region, v_station_name)
 
 ## make the aux file
@@ -139,7 +145,7 @@ coord$n_utm33 = round(utm33[,2])
 
 
 ## ---------------------------------------------------------------------------- ##
-## CHECK IF THE DATA IS AVAILABE
+## CHECK IF THE DATA IS AVAILABLE
 ## ---------------------------------------------------------------------------- ##
 
 ## build url to frost
@@ -192,8 +198,6 @@ write.table(coord, paste(temp_dir, "C103_winter_melt_days_weather_stations_coord
 ## ---------------------------------------------------------------------------- ##
 ## DOWNLOAD AND PROCESS DATA FROM FROST
 ## ---------------------------------------------------------------------------- ##
-
-## janssonhaugen gives an error -> temp data first available in 2025
 
 data_list <- c()
 
@@ -331,4 +335,3 @@ pkg_updated <- discard(pkg_updated, is.null)
 
 ## update the package
 package_update(pkg_updated, pkg_state$id, http_method = "POST")
-
