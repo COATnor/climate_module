@@ -73,7 +73,7 @@ sources <- c("SN98974",  # Bergebydalen
 ## define other parameters to download weather station data from frost.met.no
 client_id <- Sys.getenv("frost_client_id")  # create a user account here: https://frost.met.no/auth/requestCredentials.html; then write here your client id
 endpoint <- paste0("https://", client_id, "@frost.met.no/observations/v0.jsonld")  # move to downloading
-elements <- "sum(precipitation_amount P1Y)" # annual mean temperature
+elements <- "sum(precipitation_amount P1Y)" # annual sum of precipitation
 #start_date <- "2004-01-01"  # specify start date when processing a single year
 end_date <- "2025-12-31"
 #referenceTime <- paste(start_date, end_date, sep = "/")
@@ -166,7 +166,7 @@ element_info <- filter(element_info_raw, elementId == elements & timeOffset == "
   rename(v_station_id = sourceId) %>% 
   left_join(aux)
 
-## check if temperature data is available for all stations
+## check if precipitation data is available for all stations
 aux$v_station_name[!aux$v_station_id %in% element_info$v_station_id] # add comment if there is no data available
 missing_station <- aux$v_station_name[!aux$v_station_id %in% element_info$v_station_id]
 
@@ -262,8 +262,7 @@ file_name <- paste0("C301_annual_sum_precipitation_weather_stations_", min(state
 file_name
 
 write.table(state_var_all, paste(temp_dir, file_name, sep = "/"), row.names = FALSE, sep = ";")
-
-
+            
 
 ## ------------------------------------------------------------------ ##
 ## UPLOAD DATA FILES TO COAT DATA PORTAL
@@ -336,7 +335,4 @@ pkg_updated <- discard(pkg_updated, is.null)
 
 ## update the package
 package_update(pkg_updated, pkg$id, http_method = "POST")
-
-
-
 

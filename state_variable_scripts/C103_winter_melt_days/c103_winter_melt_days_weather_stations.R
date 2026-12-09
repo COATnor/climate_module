@@ -335,4 +335,3 @@ pkg_updated <- discard(pkg_updated, is.null)
 
 ## update the package
 package_update(pkg_updated, pkg_state$id, http_method = "POST")
-
