@@ -460,7 +460,6 @@ scd <- function(snowdays) {
 
 treeline <- function(tg){
   tg %>%
-    filter(v_temperature_day > 0.9) %>%
     group_by(sn_region, v_station_name, v_station_id, t_year) %>%
     summarise(
       # Calculate data coverage
@@ -469,9 +468,9 @@ treeline <- function(tg){
         ymd(paste0(first(t_year), "-12-31")) -
           ymd(paste0(first(t_year), "-01-01")) + 1),
       v_data_coverage = v_valid_days / v_expected_days,
-      v_length_gs_pk = if_else(v_data_coverage >= 0.8, n(), NA_real_),
+      v_length_gs_pk = if_else(v_data_coverage >= 0.8, sum(v_temperature_day > 0.9, na.rm = TRUE), NA_real_),
       v_temperature_mean_pk = if_else(v_data_coverage >= 0.8,
-                                      round(mean(v_temperature_day, na.rm = TRUE), 1), NA_real_),
+                                      round(mean(v_temperature_day[v_temperature_day > 0.9], na.rm = TRUE), 1), NA_real_),
       v_treegrowth_pk = if_else(v_data_coverage >= 0.8,
                                 if_else(v_length_gs_pk >= 94 & v_temperature_mean_pk >= 6.4, 1L, 0L), NA_real_),
       .groups = "drop") %>%
