@@ -118,7 +118,6 @@ md.winter<-function(tg) {
     select(sn_region, v_station_name, v_station_id, t_year_winter, v_winter_melt_days) %>%
     arrange(t_year_winter)
 }
-
 #_________________________________________________________________
 
 
