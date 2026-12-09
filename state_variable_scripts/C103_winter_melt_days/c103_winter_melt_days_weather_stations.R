@@ -94,8 +94,8 @@ md.winter<-function(tg) {
       v_valid_days = sum(!is.na(v_temperature_day)),
       v_expected_days = as.integer(lubridate::ymd(paste0(first(t_year_winter), "-04-30")) - lubridate::ymd(paste0(first(t_year_winter) - 1, "-11-01")) + 1),
       v_data_coverage = v_valid_days / v_expected_days,
-      v_md_winter = if_else(v_data_coverage >= 0.8, sum(v_temperature_day > 0, na.rm = TRUE), NA_real_), .groups = "drop") %>%
-    select(sn_region, v_station_name, v_station_id, t_year_winter, v_md_winter) %>%
+      v_winter_melt_days = if_else(v_data_coverage >= 0.8, sum(v_temperature_day > 0, na.rm = TRUE), NA_real_), .groups = "drop") %>%
+    select(sn_region, v_station_name, v_station_id, t_year_winter, v_winter_melt_days) %>%
     arrange(t_year_winter)
 }
 ## ---------------------------------------------------------------------------- ##
