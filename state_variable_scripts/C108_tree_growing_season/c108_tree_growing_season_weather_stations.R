@@ -1,6 +1,6 @@
 #### --------------------------------------------------------------------------------------------------------- ####
 ### STATE VARIABLE - C108_tree_growing_season_weather_stations
-### Date: 07.07.2026
+### Date: 09.12.2026
 ### Author: Guro Bang Synnes
 #### --------------------------------------------------------------------------------------------------------- ####
 
@@ -124,12 +124,14 @@ station_info <- station_info_raw %>%
   mutate(e_dd = map_dbl(geometry.coordinates, ~ .x[1]),
          n_dd = map_dbl(geometry.coordinates, ~ .x[2])) %>% 
   mutate(v_owner = tolower(sapply(stationHolders, paste, collapse = ", "))) %>% 
-  mutate(v_owner = recode(v_owner,
-                          "statens vegvesen" = "statens_vegvesen",
-                          "norsk polarinstitutt" = "norsk_polarinstitutt",
-                          "avinor, met.no" = "met.no_avinor",
-                          "nilu – norsk institutt for luftforskning, nibio, met.no" = "nibio_nilu_met.no",
-                          "alfred-wegener-institut fur polar- und meeresforschung, met.no" = "alfred_wegener_institut_met.no")) %>% 
+  mutate(v_owner = case_when(
+    grepl("nibio", v_owner) & grepl("nilu", v_owner) & grepl("met.no", v_owner)  ~ "nibio_nilu_met.no",
+    grepl("alfred-wegener", v_owner) & grepl("met.no", v_owner)                  ~ "alfred_wegener_institut_met.no",
+    grepl("met.no", v_owner) & grepl("avinor", v_owner)                          ~ "met.no_avinor",
+    grepl("statens vegvesen", v_owner)                                           ~ "statens_vegvesen",
+    grepl("norsk polarinstitutt", v_owner)                                       ~ "norsk_polarinstitutt",
+    TRUE ~ v_owner # keeps the original value if none of the above match
+  )) %>%
   arrange(sn_region, v_station_name)
 
 ## make the aux file
@@ -271,9 +273,9 @@ state_var_all <- treeline(data_all)
 file_name <- paste0("C108_tree_growing_season_weather_stations_", min(state_var_all$t_year), "_", max(state_var_all$t_year), ".txt")
 file_name
 
-write.table(state_var_all, file = ".../C108_tree_growing_season_weather_stations_1867_2025.txt", row.names = FALSE, sep = ";")
-write.table(aux, file = ".../C108_tree_growing_season_weather_stations_aux.txt", row.names = FALSE, sep = ";")
-write.table(coord, file = ".../C108_tree_growing_season_weather_stations_coordinates.txt", row.names = FALSE, sep = ";")
+write.table(state_var_all, file = paste(temp_dir, "C108_tree_growing_season_weather_stations_1867_2025.txt", sep = "/"), row.names = FALSE, sep = ";")
+write.table(aux, file = paste(temp_dir, "C108_tree_growing_season_weather_stations_aux.txt", sep = "/"), row.names = FALSE, sep = ";")
+write.table(coord, file = paste(temp_dir, "C108_tree_growing_season_weather_stations_coordinates.txt", sep ="/"), row.names = FALSE, sep = ";")
 
 
 ## ------------------------------------------------------------------ ##
@@ -284,7 +286,7 @@ write.table(coord, file = ".../C108_tree_growing_season_weather_stations_coordin
 ## create new version of the state variable (include step in this script or manually) when updating the state variable
 
 ## search for your state variable
-state_name <- "C108_tree_growing_season_weather_stations_v1" # write here the name including the version of the state variable you want to add data to
+state_name <- "c108_tree_growing_season_weather_stations_v1" # write here the name including the version of the state variable you want to add data to
 state_version <- "1" # write here the version of the state variable
 
 pkg_state <- package_search(q = list(paste("name:", state_name, sep = "")), fq = list(paste("version:", state_version, sep = "")), include_private = TRUE, include_drafts = TRUE)$results[[1]] # search for the dataset and save the results
