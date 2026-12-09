@@ -29,8 +29,6 @@ library(jsonlite)
 library(sf)
 
 
-
-
 ## define a list with IDs of all weather stations that should be included in the dataset
 sources <- c("SN98974",  # Bergebydalen
              "SN98976",  # Torvhaugdalen
@@ -120,12 +118,14 @@ station_info <- station_info_raw %>%
   mutate(e_dd = map_dbl(geometry.coordinates, ~ .x[1]),
          n_dd = map_dbl(geometry.coordinates, ~ .x[2])) %>% 
   mutate(v_owner = tolower(sapply(stationHolders, paste, collapse = ", "))) %>% 
-  mutate(v_owner = recode(v_owner,
-                          "statens vegvesen" = "statens_vegvesen",
-                          "norsk polarinstitutt" = "norsk_polarinstitutt",
-                          "met.no, avinor" = "met.no_avinor",
-                          "met.no, nibio, nilu – norsk institutt for luftforskning" = "nibio_nilu_met.no",
-                          "met.no, alfred-wegener-institut fur polar- und meeresforschung" = "alfred_wegener_institut_met.no")) %>%
+  mutate(v_owner = case_when(
+    grepl("nibio", v_owner) & grepl("nilu", v_owner) & grepl("met.no", v_owner)  ~ "nibio_nilu_met.no",
+    grepl("alfred-wegener", v_owner) & grepl("met.no", v_owner)                  ~ "alfred_wegener_institut_met.no",
+    grepl("met.no", v_owner) & grepl("avinor", v_owner)                          ~ "met.no_avinor",
+    grepl("statens vegvesen", v_owner)                                           ~ "statens_vegvesen",
+    grepl("norsk polarinstitutt", v_owner)                                       ~ "norsk_polarinstitutt",
+    TRUE ~ v_owner # Keeps the original value if none of the above match
+  )) %>%
   arrange(sn_region, v_station_name)
 
 ## make the aux file
@@ -238,9 +238,9 @@ for (i in 1:nrow(aux)) {
     mutate(t_year = year(date), month = month(date), day = day(date)) %>% 
     mutate(station_id = substr(sourceId, 1, 7)) %>% 
     select(station_id, t_year, value) %>% 
-    rename(v_temperature_year = value) %>% 
+    rename(v_precipitation_year_mm = value) %>% 
     mutate(sn_region = aux$sn_region[i], v_station_name = aux$v_station_name[i], v_station_id = aux$v_station_id[i]) %>% 
-    select(sn_region, v_station_name, v_station_id, t_year, v_temperature_year)
+    select(sn_region, v_station_name, v_station_id, t_year, v_precipitation_year_mm)
   
   ## add missing years with NA
   first_year <- min(state_var_list[[i]]$t_year)
@@ -249,7 +249,7 @@ for (i in 1:nrow(aux)) {
   missing_years <- all_years[!all_years %in% state_var_list[[i]]$t_year]
   
   state_var_list[[i]] <- state_var_list[[i]] %>% 
-    add_row(sn_region = aux$sn_region[i], v_station_name = aux$v_station_name[i], v_station_id = aux$v_station_id[i], t_year = missing_years, v_temperature_year = NA) %>% 
+    add_row(sn_region = aux$sn_region[i], v_station_name = aux$v_station_name[i], v_station_id = aux$v_station_id[i], t_year = missing_years, v_precipitation_year_mm = NA) %>% 
     arrange(t_year)
   
 }
@@ -257,8 +257,7 @@ for (i in 1:nrow(aux)) {
 ## combine to one dataset
 state_var_all <- bind_rows(state_var_list)
 
-## save data to a temporary directory
-
+## save data to a temporary directory 
 file_name <- paste0("C301_annual_sum_precipitation_weather_stations_", min(state_var_all$t_year), "_", max(state_var_all$t_year), ".txt")
 file_name
 
