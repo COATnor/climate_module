@@ -80,24 +80,10 @@ temp_dir <- tempdir()
 ckanr_setup(url =  "https://data.coat.no", 
             key = ("COAT_IP_KEY"))   # write here your API key (e.g. "asdf123af123")
 
-## load ecd (extreme cold days) function from GitHub
-#source("https://github.com/COATnor/climate_module/blob/main/functions/functions_climate_state_variables.R?raw=TRUE")
+## load md (melt days) function from GitHub
+source("https://github.com/COATnor/climate_module/blob/main/functions/functions_climate_state_variables.R?raw=TRUE")
 
-#defining md.winter
-md.winter<-function(tg) {
-  tg %>%
-    filter(t_month %in% c(11, 12, 1:4)) %>%
-    mutate(
-      t_year_winter = if_else(t_month %in% c(11, 12), t_year + 1, t_year)) %>%
-    group_by(sn_region, v_station_name, v_station_id, t_year_winter) %>%
-    summarise(
-      v_valid_days = sum(!is.na(v_temperature_day)),
-      v_expected_days = as.integer(lubridate::ymd(paste0(first(t_year_winter), "-04-30")) - lubridate::ymd(paste0(first(t_year_winter) - 1, "-11-01")) + 1),
-      v_data_coverage = v_valid_days / v_expected_days,
-      v_winter_melt_days = if_else(v_data_coverage >= 0.8, sum(v_temperature_day > 0, na.rm = TRUE), NA_real_), .groups = "drop") %>%
-    select(sn_region, v_station_name, v_station_id, t_year_winter, v_winter_melt_days) %>%
-    arrange(t_year_winter)
-}
+
 ## ---------------------------------------------------------------------------- ##
 ## DOWNLOAD INFO ABOUT THE WEATHER STATIONS AND MAKE A COORDINATE AND AUX FILE
 ## ---------------------------------------------------------------------------- ##
