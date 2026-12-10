@@ -79,7 +79,7 @@ sources <- c("SN98974",  # Bergebydalen
 client_id <- Sys.getenv("frost_client_id")  # create a user account here: https://frost.met.no/auth/requestCredentials.html; then write here your client id
 endpoint <- paste0("https://", client_id, "@frost.met.no/observations/v0.jsonld")  # move to downloading
 
-elements_prec <- "sum(precipitation_amount P1Y)" # daily precipitation amount
+elements_prec <- "sum(precipitation_amount P1Y)" # annual precipitation amount
 elements_temp <- "mean(air_temperature P1D)" # daily mean temperature
 
 #start_date <- "2004-01-01"  # specify start date when processing a single year
