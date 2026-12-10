@@ -1,7 +1,7 @@
 #### --------------------------------------------------------------------------------------------------------- ####
 ### STATE VARIABLE - C103_winter_melt_days_weather_stations
-### Date: 05.06.2026
-### Author: Kos Pepels
+### Date: 10.12.2026
+### Author: Kos Pepels, edited by Guro Bang Synnes Aase
 #### ------------------------------------------------------------------------------------------------------------ ####
 
 ## ------------------------------------------------------------------ ##
@@ -155,7 +155,7 @@ url_available <- paste0("https://", client_id, "@frost.met.no/observations/avail
 element_info_raw <- try(fromJSON(URLencode(url_available),flatten=T))$data
 
 ## check timeOffsets
-element_info_timeOffset <- filter(element_info_raw, elementId == elements & timeOffset %in% c("PT0H", "PT18H")) %>% 
+element_info_timeOffset <- filter(element_info_raw, elementId == elements & timeOffset %in% c("PT0H", "PT6H")) %>% 
   select(sourceId, validFrom, validTo, timeOffset) %>% 
   mutate(sourceId = sub(":0", "", sourceId)) %>%  
   mutate(validFrom = substr(validFrom, 1, 10), validTo = substr(validTo, 1, 10)) %>% 
@@ -230,7 +230,7 @@ for (i in 1:nrow(aux)) {
   }
   
   ## format data
-  data_list[[i]] <- raw_dat %>% filter(timeOffset %in% c("PT0H", "PT18H")) %>%   
+  data_list[[i]] <- raw_dat %>% filter(timeOffset %in% c("PT0H", "PT6H")) %>%   
     mutate(t_date = ymd(as.Date(referenceTime))) %>% 
     mutate(t_year = as.integer(year(t_date)), t_month = as.integer(month(t_date)), day = as.integer(day(t_date))) %>% 
     mutate(station_id = substr(sourceId, 1, 7)) %>% 
@@ -239,7 +239,7 @@ for (i in 1:nrow(aux)) {
     mutate(sn_region = aux$sn_region[i], v_station_name = aux$v_station_name[i], v_station_id = aux$v_station_id[i]) %>% 
     select(sn_region, v_station_name, v_station_id, t_year, t_month, t_date, v_temperature_day, timeOffset) %>%
     group_by(v_station_id, t_date) %>%
-    arrange(case_when(timeOffset == "PT0H" ~ 1, timeOffset == "PT18H" ~ 2), .by_group = TRUE) %>%
+    arrange(case_when(timeOffset == "PT0H" ~ 1, timeOffset == "PT6H" ~ 2), .by_group = TRUE) %>%
     slice(1) %>%
     ungroup()
   
