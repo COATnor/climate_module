@@ -1,7 +1,7 @@
 #### --------------------------------------------------------------------------------------------------------- ####
 ### CLIMATE STATE VARIABLES FOR COAT SITES BASED ON CARRA
 ### FORMAT AND BULK UPLOAD DATA FILES TO EXISTING STATE VARIABLE VERSION ON COAT DATA PORTAL
-### Date: November 2026
+### Date: December 2026
 ### Author: Guro Bang Synnes Aase
 #### --------------------------------------------------------------------------------------------------------- ####
 
@@ -11,6 +11,9 @@
 
 # This script formats coordinate files and annual data files for all selected climate state variables and years for COAT sites based on CARRA datasets from Thredds,
 # and uploads the files to the selected state variables on the data portal
+# State variable versions must already be created on the COAT data portal before uploading data
+# If you want to both create new state variable versions and upload data, see the script in the link below
+# https://github.com/COATnor/climate_module/blob/main/state_variable_scripts/upload_new_state_variable_versions_sites_carra.R
 
 # STEPS
 # 1.  import libraries, set up connection to COAT data portal and Thredds, import function to get COAT coordinates from GitHub, set directories and user name
