@@ -539,18 +539,9 @@ for (coat_name in names(configuration_groups)) {
   }
 }
 
-## save upload review and write message
+## save upload review
 overview_file <- file.path(temp_dir, "upload_overview.txt")
 write.table(upload_overview, file = overview_file, sep = ";", row.names = FALSE, quote = FALSE)
-
-message(
-  "\n============================================",
-  "\nExtraction and file writing complete.",
-  "\nOutput directory: ",
-  temp_dir,
-  "\nUpload overview: ",
-  overview_file,
-  "\n============================================")
 
 
 ## ------------------------------------------------------------------------------ ##
