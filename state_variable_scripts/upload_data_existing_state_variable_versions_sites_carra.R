@@ -154,6 +154,7 @@ for (coat_name in unique(configuration_table$base_name_coat)) {
 # ALTERNATIVE 2: set state variable versions manually --> use the code lines below and choose ALTERNATIVE 2 in workflow steps 8 and 9
 
 #configuration_table <- read_excel(path = configuration_file) %>%
+  #filter(base_name_coat %in% state_variables_upload) %>%
   #mutate(state_variable_data_portal_version = case_when(
     #base_name_coat == "c101_annual_mean_air_temperature_sites_carra" ~ 1,
     #base_name_coat == "c102_monthly_mean_air_temperature_sites_carra" ~ 1,
@@ -169,8 +170,7 @@ for (coat_name in unique(configuration_table$base_name_coat)) {
     #base_name_coat == "c501_snow_cover_duration_sites_carra" ~ 1,
     #base_name_coat == "c701_rain_on_snow_days_sites_carra"  ~ 1,
     #TRUE ~ state_variable_data_portal_version)) %>%
-  #select(folder_name_thredds, base_name_thredds, base_name_coat, state_variable_data_portal_version, frequency, year_type, value_name, decimals_number) %>%
-  #filter(base_name_coat %in% state_variables_upload)
+  #select(folder_name_thredds, base_name_thredds, base_name_coat, state_variable_data_portal_version, frequency, year_type, value_name, decimals_number)
 
 # ------------------------------------------------------------------------------ #
 
@@ -594,7 +594,7 @@ upload_coat_dataset <- function(coat_name, upload_overview) {
   
   #if (length(state_version) != 1) {stop("Inconsistent state variable version for: ", coat_name)}
   
-  ## find package on data portal
+  ## check that package exists on data portal
   #search_result <- package_search(
   #q = list(paste("name:", state_name, sep = "")),
   #fq = list(paste("version:", state_version, sep = "")),
