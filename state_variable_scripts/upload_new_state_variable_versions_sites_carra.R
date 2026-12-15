@@ -80,7 +80,7 @@ temp_dir <- file.path(tempdir(), "COAT_Thredds_downloads")
 dir.create(temp_dir, recursive = TRUE, showWarnings = FALSE)
 
 ## set your computer user name to access files locally from BOX Drive
-user_name <- "gusyn2253"
+user_name <- ""
 
 
 ## ---------------------------------------------------------------------------- ##
@@ -524,7 +524,7 @@ upload_new_version_data_portal <- function(coat_name, upload_overview) {
                                temporal_start = pkg_state$temporal_start,
                                temporal_end = end_new,
                                location = pkg_state$location,
-                               scripts = pkg_state$scripts,
+                               scripts = "https://github.com/COATnor/climate_module/blob/main/state_variable_scripts/upload_new_state_variable_versions_sites_carra.R",
                                protocol = pkg_state$protocol,
                                bibliography = pkg_state$bibliography,
                                funding = pkg_state$funding#,
