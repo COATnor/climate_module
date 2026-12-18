@@ -289,8 +289,6 @@ shiny::tagList(
         outputId = "temperature_plot",
         width = "100%",
         height = "550px"))))
-
-
 ```
 
 
